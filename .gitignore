@@ -1,0 +1,5 @@
+notes.txt
+venv/*
+sage.db
+__pycache__/*
+main_voice.py
