@@ -228,4 +228,4 @@ RISKY_TOOLS = {"add_reminder", "delete_reminder"}
 #Wake word variations
 #The reason we need multiple wake word variants is because the voice to text might not precisely convert the word to text, so sometimes the wake word said is sage
 #but what is recorded is say or saje etc.
-WAKE_WORD_VARIANTS = ("sage", "say", "saje", "seij")
+WAKE_WORD_VARIANTS = ("sage", "say", "saje", "seij", "search", "change", "set", "sehat")

@@ -19,6 +19,8 @@ import speech_recognition as sr
 import pyttsx3
 
 recognizer = sr.Recognizer()
+recognizer.pause_threshold=2.0
+recognizer.non_speaking_duration=1.0
 tts_engine = pyttsx3.init()
 
 
@@ -32,13 +34,13 @@ def calibrate_for_ambient_noise(mic, duration=3):
 
 def listen_for_speech(mic) -> str | None:
     """
-    Captures audio from a microphone for up to 20 seconds and converts it to text using
+    Captures audio from a microphone for up to 500 seconds and converts it to text using
     Google's speech recognition API, returning None if speech is unintelligible or
     encounters an error.
     """
     with mic as source:
         try:
-            audio = recognizer.listen(source, timeout=None, phrase_time_limit=20)
+            audio = recognizer.listen(source, timeout=None, phrase_time_limit=500)
         except sr.WaitTimeoutError:
             return None
 

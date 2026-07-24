@@ -8,6 +8,8 @@ directly before wiring them into the tool-calling loop.
 import sqlite3
 from pathlib import Path
 from datetime import datetime
+import dateparser
+
 #DO NOT CHANGE
 
 DB_PATH = Path(__file__).parent / "sage.db"
@@ -33,14 +35,16 @@ def init_db():
 def add_reminder(text: str, remind_at: str | datetime) -> int:
     """
     Add a reminder into the database.
-    
-    Accepts either an ISO-formatted string (e.g., "2026-07-16 09:00" or 
-    "2026-07-16T09:00:00") or a Python `datetime` object, converts it to 
-    a standardized `datetime` object, and inserts it into SQLite.
+
+    Accepts either a natural-language or ISO-formatted string
+    (e.g., "tomorrow 5pm", "2026-07-16 09:00") or a Python `datetime`
+    object, converts it to a standardized `datetime`, and inserts it
+    into SQLite.
 
     Args:
         text (str): The reminder note/content.
-        remind_at (str | datetime): The reminder target date and time.
+        remind_at (str | datetime): The reminder target date and time,
+            as free text or a datetime object.
 
     Returns:
         int: The database row ID of the newly created reminder.
@@ -49,16 +53,16 @@ def add_reminder(text: str, remind_at: str | datetime) -> int:
         ValueError: If a string is provided that cannot be parsed into a datetime.
     """
     if isinstance(remind_at, str):
-        try:
-            dt_obj = datetime.fromisoformat(remind_at.strip().replace(" ", "T"))
-        except ValueError as e:
+        dt_obj = dateparser.parse(remind_at.strip())
+        if dt_obj is None:
             raise ValueError(
-                f"Invalid date format '{remind_at}'. Expected ISO format like 'YYYY-MM-DD HH:MM'."
-            ) from e
+                f"Could not understand the date/time '{remind_at}'. "
+                "Try something like 'tomorrow 5pm' or '2026-07-16 09:00'."
+            )
     elif isinstance(remind_at, datetime):
         dt_obj = remind_at
     else:
-        raise TypeError("remind_at must be an ISO string or a datetime object.")
+        raise TypeError("remind_at must be a string or a datetime object.")
 
     # Converting to isoformat to enter into the database
     iso_timestamp = dt_obj.isoformat()
